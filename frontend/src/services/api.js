@@ -48,7 +48,18 @@ export async function streamChatMessage({
     let detail = "The server could not complete the request.";
     try {
       const data = await response.json();
-      if (typeof data?.detail === "string") detail = data.detail;
+      if (typeof data?.detail === "string") {
+        detail = data.detail;
+      } else if (Array.isArray(data?.detail)) {
+        detail = data.detail
+          .map((issue) => {
+            const location = Array.isArray(issue.loc)
+              ? issue.loc.filter((part) => part !== "body").join(".")
+              : "";
+            return location ? `${location}: ${issue.msg}` : issue.msg;
+          })
+          .join("; ");
+      }
     } catch {
       // The plain-text stream returned no JSON error.
     }

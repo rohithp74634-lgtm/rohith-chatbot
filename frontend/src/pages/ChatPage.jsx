@@ -77,10 +77,17 @@ export default function ChatPage() {
     setError("");
     setLoading(true);
 
-    const history = activeConversation.messages.map((message) => ({
-      role: message.role,
-      content: message.content,
-    }));
+    const history = activeConversation.messages
+      .filter(
+        (message) =>
+          ["user", "assistant"].includes(message.role) &&
+          typeof message.content === "string" &&
+          message.content.trim(),
+      )
+      .map((message) => ({
+        role: message.role,
+        content: message.content,
+      }));
 
     updateActiveConversation((item) => ({
       ...item,
@@ -91,8 +98,8 @@ export default function ChatPage() {
       ],
     }));
 
+    const assistantId = crypto.randomUUID();
     try {
-      const assistantId = crypto.randomUUID();
       updateActiveConversation((item) => ({
         ...item,
         messages: [
@@ -118,6 +125,12 @@ export default function ChatPage() {
       });
     } catch (requestError) {
       setError(requestError.message);
+      updateActiveConversation((item) => ({
+        ...item,
+        messages: item.messages.filter(
+          (message) => message.id !== assistantId || message.content,
+        ),
+      }));
     } finally {
       setLoading(false);
     }
@@ -141,9 +154,10 @@ export default function ChatPage() {
     const retainedMessages = messages.slice(0, lastAssistantIndex);
     const history = retainedMessages
       .slice(0, -1)
+      .filter((message) => typeof message.content === "string" && message.content.trim())
       .map((message) => ({
-      role: message.role,
-      content: message.content,
+        role: message.role,
+        content: message.content,
       }));
 
     updateActiveConversation((item) => ({
@@ -154,8 +168,8 @@ export default function ChatPage() {
     setError("");
     setLoading(true);
 
+    const assistantId = crypto.randomUUID();
     try {
-      const assistantId = crypto.randomUUID();
       updateActiveConversation((item) => ({
         ...item,
         messages: [
@@ -181,6 +195,12 @@ export default function ChatPage() {
       });
     } catch (requestError) {
       setError(requestError.message);
+      updateActiveConversation((item) => ({
+        ...item,
+        messages: item.messages.filter(
+          (message) => message.id !== assistantId || message.content,
+        ),
+      }));
     } finally {
       setLoading(false);
     }
