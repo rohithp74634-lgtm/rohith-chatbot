@@ -1,0 +1,34 @@
+:root {
+  color-scheme: dark;
+  font-family: Inter, "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Cascadia Code", Consolas, monospace;
+}
+
+.app-shell[data-theme="dark"] {
+  --bg: #0f1013;
+  --sidebar: #17181c;
+  --surface: #1d1f24;
+  --surface-hover: #272930;
+  --border: #30323a;
+  --text: #f5f6f8;
+  --muted: #a7aab4;
+  --accent: #7c8cff;
+  --accent-hover: #8e9cff;
+  --user-bubble: #30323a;
+  --code-bg: #111217;
+}
+
+.app-shell[data-theme="light"] {
+  color-scheme: light;
+  --bg: #ffffff;
+  --sidebar: #f7f7f8;
+  --surface: #efeff2;
+  --surface-hover: #e5e5e9;
+  --border: #dedee4;
+  --text: #17181c;
+  --muted: #686a73;
+  --accent: #5668d8;
+  --accent-hover: #4657c4;
+  --user-bubble: #eff1f4;
+  --code-bg: #17181c;
+}
