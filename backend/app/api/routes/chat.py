@@ -49,16 +49,46 @@ async def chat(request: ChatRequest) -> ChatResponse:
 @router.post("/chat/stream")
 async def chat_stream(request: ChatRequest) -> StreamingResponse:
     try:
-        return StreamingResponse(
-            stream_chat_response(request),
-            media_type="text/plain",
-            headers={
-                "Cache-Control": "no-cache",
-                "X-Accel-Buffering": "no",
-            },
-        )
+        stream = stream_chat_response(request).__aiter__()
+        first_chunk = await anext(stream)
+    except StopAsyncIteration:
+        return StreamingResponse(iter(()), media_type="text/plain")
     except MissingApiKeyError as exc:
         raise HTTPException(
             status_code=503,
             detail=f"The {request.model} API key is not configured.",
         ) from exc
+    except (GroqAuthenticationError, GeminiClientError):
+        raise HTTPException(
+            status_code=401,
+            detail="The selected provider rejected its API credentials. Check the provider key in the backend environment.",
+        )
+    except GroqRateLimitError:
+        raise HTTPException(
+            status_code=429,
+            detail="The selected provider is currently rate-limited. Please retry shortly.",
+        )
+    except (GroqApiStatusError, GeminiServerError):
+        raise HTTPException(
+            status_code=502,
+            detail="The selected AI provider is temporarily unavailable.",
+        )
+    except Exception as exc:
+        raise HTTPException(
+            status_code=502,
+            detail="The AI provider could not start the response.",
+        ) from exc
+
+    async def response_chunks():
+        yield first_chunk
+        async for chunk in stream:
+            yield chunk
+
+    return StreamingResponse(
+        response_chunks(),
+        media_type="text/plain",
+        headers={
+            "Cache-Control": "no-cache",
+            "X-Accel-Buffering": "no",
+        },
+    )
